@@ -1,0 +1,12 @@
+{# Big heading at the top of the page #}
+<h1>My comments</h1>
+{# Start a bullet list (ul = unordered list) #}
+<ul>
+  {# Command: repeat everything below once for each comment in the list #}
+  {% for comment in comments %}
+    {# One bullet point (li) that shows the text of the current comment #}
+    <li>{{ comment }}</li>
+  {# Command: C goes here. It marks where the repeated part ends #}
+  {% endfor %}
+{# Close the bullet list #}
+</ul>
