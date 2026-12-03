@@ -6,7 +6,14 @@
   {% for comment in comments %}
     {# One bullet point (li) that shows the text of the current comment #}
     <li>{{ comment }}</li>
-  {# Command: C goes here. It marks where the repeated part ends #}
+  {# Command: end of the repeated part #}
   {% endfor %}
 {# Close the bullet list #}
 </ul>
+{# A form is a box that sends what you typed to the server. "." means send it back to this same page #}
+<form action="." method="POST">
+  {# The big typing box. Its name is the label on the envelope that Python reads #}
+  <textarea name="contents" placeholder="Write a comment"></textarea>
+  {# The button that sends the form #}
+  <input type="submit" value="Post comment">
+</form>

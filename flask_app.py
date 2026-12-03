@@ -1,15 +1,20 @@
 # bring in Flask, plus the printer that fills in an HTML template
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request, url_for
 
 # create the app (the restaurant)
 app = Flask(__name__)
 
 # a list of dummy comments (the food in the kitchen)
-comments = ["brown rice", "spinach", "mock muttun curry"]
+comments = ["brown rice", "spinach", "mock mutton curry"]
 
-# this view answers visitors who open the home page "/"
-@app.route("/")
-# name it index (we need this name later for the button step)
+# this route now accepts two kinds of visits
+@app.route("/", methods=["GET", "POST"])
+# the view that answers visitors
 def index():
-    # print the menu card, and hand it the list under the name "comments"
-    return render_template("main_page.html", comments=comments)
+    # if the visitor is only opening the page, show it with the list
+    if request.method == "GET":
+        return render_template("main_page.html", comments=comments)
+    # otherwise the button was pressed, so read the typed text and add it to the list
+    comments.append(request.form['contents'])
+    # then show the page again so the new comment appears
+    return redirect(url_for('index'))
