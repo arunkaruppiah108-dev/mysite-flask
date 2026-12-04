@@ -13,6 +13,15 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////home/arunkaruppiah108/mysite
 # create the database helper and connect it to our app
 db = SQLAlchemy(app)
 
+# describe one notebook page (a table) that stores comments
+class Comment(db.Model):
+    # the name of the table inside comments.db
+    __tablename__ = "comments"
+    # a number that goes up by 1 for each comment (the main identifier)
+    id = db.Column(db.Integer, primary_key=True)
+    # the comment text, up to 4096 letters
+    content = db.Column(db.String(4096))
+
 # ???CAN WE REMOVE the comments list as we now have the database?
 # >>We'll delete the list in F4 when the dBase concurrently gets provisioned
 # a list of dummy comments (the food in the kitchen)
