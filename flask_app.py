@@ -40,3 +40,16 @@ def index():
     #show the page again so the new comment appears
     return redirect(url_for('index'))
 
+# a new route for the login page, which accepts opening it and sending the form
+@app.route("/login/", methods=["GET", "POST"])
+# the view that answers visitors at /login/
+def login():
+    # if the visitor is only opening the page, show the door with no warning
+    if request.method == "GET":
+        return render_template("login_page.html", error=False)
+    #otherwise the form was sent: check the typed username and password
+    if request.form["username"] != "demo" or request.form["password"] != "demo123":
+        # wrong details: show the door again, this time with the red warning
+        return render_template("login_page.html", error=True)
+    # right details: send the visitor to the home page
+    return redirect(url_for('index'))

@@ -1,0 +1,15 @@
+{# Big heading for the login page #}
+<h1>My Scratch Pad: login page</h1>
+{# Show the red warning only if the view says there was an error #}
+{% if error %}
+    <p style="color: red;">Incorrect username or password</p>
+{% endif %}
+{# The login form sends the typed details back to this same page #}
+<form action="." method="POST">
+    {# Label and box for the username; the name is the label on the envelope #}
+    <p>Username: <input type="text" name="username" placeholder="Enter your username"></p>
+    {# Label and box for the password; this type hides the letters as dots #}
+    <p>Password: <input type="password" name="password" placeholder="Enter your password"></p>
+    {# The button that sends the form #}
+    <input type="submit" value="Log in">
+</form>
