@@ -22,19 +22,21 @@ class Comment(db.Model):
     # the comment text, up to 4096 letters
     content = db.Column(db.String(4096))
 
-# ???CAN WE REMOVE the comments list as we now have the database?
-# >>We'll delete the list in F4 when the dBase concurrently gets provisioned
-# a list of dummy comments (the food in the kitchen)
-comments = ["brown rice", "spinach", "mock mutton curry"]
-
 # this route now accepts two kinds of visits
 @app.route("/", methods=["GET", "POST"])
+
 # the view that answers visitors
 def index():
-    # if the visitor is only opening the page, show it with the list
+    # if the visitor is only opening the page, show it
     if request.method == "GET":
-        return render_template("main_page.html", comments=comments)
-    # otherwise the button was pressed, so read the typed text and add it to the list
-    comments.append(request.form['contents'])
-    # then show the page again so the new comment appears
+        # ask the notebook for every saved comment and hand them to the page
+        return render_template("main_page.html", comments=Comment.query.all())
+    # make a new notebook entry from the typed text
+    comment = Comment(content=request.form["contents"])
+    # put the entry on the pile
+    db.session.add(comment)
+    # write the entry into the notebook for good
+    db.session.commit()
+    #show the page again so the new comment appears
     return redirect(url_for('index'))
+

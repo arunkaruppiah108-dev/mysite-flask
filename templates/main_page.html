@@ -4,8 +4,8 @@
 <ul>
   {# Command: repeat everything below once for each comment in the list #}
   {% for comment in comments %}
-    {# One bullet point (li) that shows the text of the current comment #}
-    <li>{{ comment }}</li>
+    {# One bullet point that shows the content column of the current comment #}
+    <li>{{ comment.content }}</li>
   {# Command: end of the repeated part #}
   {% endfor %}
 {# Close the bullet list #}
