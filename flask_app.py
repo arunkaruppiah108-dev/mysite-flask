@@ -1,6 +1,10 @@
 # bring in Flask, plus the printer that fills in an HTML template
 from flask import Flask, redirect, render_template, request, url_for
 
+# bring in the login helpers and the password checker
+from flask_login import LoginManager, UserMixin
+from werkzeug.security import check_password_hash
+
 # bring in the database helper
 from flask_sqlalchemy import SQLAlchemy
 
@@ -12,6 +16,37 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////home/arunkaruppiah108/mysite
 
 # create the database helper and connect it to our app
 db = SQLAlchemy(app)
+
+# read the secret key from the private file, so it never goes to GitHub
+with open("/home/arunkaruppiah108/mysite/secret_key.txt") as key_file:
+        app.secret_key = key_file.read().strip()
+
+# create the bouncer and connect it to our app
+login_manager = LoginManager()
+login_manager.init_app(app)
+
+# describe one guest on the guest list
+class User(UserMixin):
+    # remember the guest's name and scrambled password
+    def __init__(self, username, password_hash):
+        self.username = username
+        self.password_hash = password_hash
+    # compare a typed password with the scrambled one
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+    # the bouncer's way to know who is who: use the username
+    def get_id(self):
+        return self.username
+
+# the guest list book: empty for now, we add the real guest in the next step
+all_users = {}
+
+# the bouncer's way to find a guest from the name stored in the wristband
+@login_manager.user_loader
+def load_user(user_id):
+    # look the name up in the guest list; the dictionary word
+    # is the same one you used in login()
+    return all_users.get(user_id)
 
 # describe one notebook page (a table) that stores comments
 class Comment(db.Model):
