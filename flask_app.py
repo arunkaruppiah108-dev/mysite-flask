@@ -1,8 +1,9 @@
 # bring in Flask, plus the printer that fills in an HTML template
 from flask import Flask, redirect, render_template, request, url_for
 
-# bring in the login helpers and the password checker
-from flask_login import LoginManager, UserMixin
+# bring in the login helpers and the password checker.
+# Also importing login_user
+from flask_login import LoginManager, UserMixin, login_user
 from werkzeug.security import check_password_hash
 
 # bring in the database helper
@@ -38,8 +39,10 @@ class User(UserMixin):
     def get_id(self):
         return self.username
 
-# the guest list book: empty for now, we add the real guest in the next step
-all_users = {}
+# the guest list book: one guest, with the scrambled password and not the real one
+all_users = {
+    "tester": User("tester", "scrypt:32768:8:1$vErzpyThate3bdiq$9329e2000aefbfb053732665853516d4e1666ded0c0d6fa2aaf48c0fae1060732ddc49b9863392529857ac2af32890b35ca2803884f2f36df3b35b1a574b6bb2"),
+}
 
 # the bouncer's way to find a guest from the name stored in the wristband
 @login_manager.user_loader
@@ -83,8 +86,13 @@ def login():
     if request.method == "GET":
         return render_template("login_page.html", error=False)
     #otherwise the form was sent: check the typed username and password
-    if request.form["username"] != "demo" or request.form["password"] != "demo123":
-        # wrong details: show the door again, this time with the red warning
+    # lookup the guest by the typed username
+    user = all_users.get(request.form["username"])
+    # unknown name, or a wrong password: show the red warning
+    if user is None or not user.check_password(request.form["password"]):
         return render_template("login_page.html", error=True)
-    # right details: send the visitor to the home page
+    # right details: give the guest a wristband (a login cookie)
+    login_user(user)
+    # then send them to the home  page
     return redirect(url_for('index'))
+
