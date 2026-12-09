@@ -16,12 +16,18 @@
   {% endfor %}
 {# Close the bullet list #}
 </ul>
-{# A form is a box that sends what you typed to the server. "." means send it back to this same page #}
-<form action="." method="POST">
-  {# The big typing box. Its name is the label on the envelope that Python reads #}
-  <textarea name="contents" placeholder="Write a comment"></textarea>
-  {# The button that sends the form #}
-  <input type="submit" value="Post comment">
-</form>
+{# Show the comment form only to logged-in guests #}
+{% if current_user.is_authenticated %}
+    {# A form is a box that sends what you typed to the server. "." means send it back to this same page #}
+    <form action="." method="POST">
+      {# The big typing box. Its name is the label on the envelope that Python reads #}
+      <textarea name="contents" placeholder="Write a comment"></textarea>
+      {# The button that sends the form #}
+      <input type="submit" value="Post comment">
+    </form>
+{% else %}
+    {# Everyone else sees a friendly note instead of the form #}
+    <p>Please log in to leave a comment.</p>
+{% endif %}
 {# One line of text with a clickable link. p = paragraph #}
 <p>Built by Arun Karuppiah | <a href="https://www.linkedin.com/in/arun-karuppiah108/">My LinkedIn</a></p>
