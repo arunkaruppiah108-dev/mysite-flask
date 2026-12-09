@@ -3,7 +3,7 @@ from flask import Flask, redirect, render_template, request, url_for
 
 # bring in the login helpers and the password checker.
 # Also importing login_user
-from flask_login import LoginManager, UserMixin, login_user
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user
 from werkzeug.security import check_password_hash
 
 # bring in the database helper
@@ -96,3 +96,12 @@ def login():
     # then send them to the home  page
     return redirect(url_for('index'))
 
+# a new route that takes the wristband away (only works if you are logged in)
+@app.route("/logout/")
+#the bouncer only lets logged-in guests use this route
+@login_required
+def logout():
+    # take the wristband (login cookie) away;
+    logout_user()
+    # then send the visitor back to the home page
+    return redirect(url_for('index'))

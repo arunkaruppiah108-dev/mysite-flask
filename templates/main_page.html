@@ -1,5 +1,11 @@
 {# Big heading at the top of the page #}
 <h1>My Scratch Pad</h1>
+{# If the visitor has a wristband, show Log out; otherwise show Log in #}
+{% if current_user.is_authenticated %}
+    <a href="{{ url_for('logout') }}">Log out</a>
+{% else %}
+    <a href="{{ url_for('login') }}">Log in</a>
+{% endif %}
 {# Start a bullet list (ul = unordered list) #}
 <ul>
   {# Command: repeat everything below once for each comment in the list #}
