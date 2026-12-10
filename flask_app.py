@@ -3,7 +3,7 @@ from flask import Flask, redirect, render_template, request, url_for
 
 # bring in the login helpers and the password checker.
 # Also importing login_user
-from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user
+from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import check_password_hash
 
 # bring in the database helper
@@ -69,6 +69,10 @@ def index():
     if request.method == "GET":
         # ask the notebook for every saved comment and hand them to the page
         return render_template("main_page.html", comments=Comment.query.all())
+    # a POST has arrived: only guests with a wristband may write a comment
+    if not current_user.is_authenticated:
+        # no wristband: send them back to the home page and save nothing
+        return redirect(url_for('index'))
     # make a new notebook entry from the typed text
     comment = Comment(content=request.form["contents"])
     # put the entry on the pile
