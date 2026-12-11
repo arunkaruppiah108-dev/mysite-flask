@@ -26,12 +26,16 @@ with open("/home/arunkaruppiah108/mysite/secret_key.txt") as key_file:
 login_manager = LoginManager()
 login_manager.init_app(app)
 
-# describe one guest on the guest list
-class User(UserMixin):
-    # remember the guest's name and scrambled password
-    def __init__(self, username, password_hash):
-        self.username = username
-        self.password_hash = password_hash
+# describe one guest as a row in a notebook table, not just in the code
+class User(UserMixin, db.Model):
+    # the name of the table inside comments.db
+    __tablename__ = "users"
+    # a number that goes up by 1 for each guest (the main identifier)
+    id = db.Column(db.Integer, primary_key=True)
+    # the guest's name, up to 128 letters
+    username = db.Column(db.String(128))
+    # the scrambled password; scrypt hashes are long, so allow up to 256 letters
+    password_hash = db.Column(db.String(256))
     # compare a typed password with the scrambled one
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
@@ -39,17 +43,11 @@ class User(UserMixin):
     def get_id(self):
         return self.username
 
-# the guest list book: one guest, with the scrambled password and not the real one
-all_users = {
-    "tester": User("tester", "scrypt:32768:8:1$vErzpyThate3bdiq$9329e2000aefbfb053732665853516d4e1666ded0c0d6fa2aaf48c0fae1060732ddc49b9863392529857ac2af32890b35ca2803884f2f36df3b35b1a574b6bb2"),
-}
-
 # the bouncer's way to find a guest from the name stored in the wristband
 @login_manager.user_loader
 def load_user(user_id):
-    # look the name up in the guest list; the dictionary word
-    # is the same one you used in login()
-    return all_users.get(user_id)
+    # look the name up in the notebook and take the first match
+    return User.query.filter_by(username=user_id).first()
 
 # describe one notebook page (a table) that stores comments
 class Comment(db.Model):
@@ -89,9 +87,9 @@ def login():
     # if the visitor is only opening the page, show the door with no warning
     if request.method == "GET":
         return render_template("login_page.html", error=False)
-    #otherwise the form was sent: check the typed username and password
-    # lookup the guest by the typed username
-    user = all_users.get(request.form["username"])
+    # otherwise the form was sent: check the typed username and password
+    # look the guest up by the typed username
+    user = User.query.filter_by(username=request.form["username"]).first()
     # unknown name, or a wrong password: show the red warning
     if user is None or not user.check_password(request.form["password"]):
         return render_template("login_page.html", error=True)
